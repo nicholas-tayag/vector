@@ -39,8 +39,9 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 ##################################
 # Harness (workload) — build stage
 ##################################
-# The scenario crate is a member of Vector's workspace, so the build needs the
-# workspace root and member manifests. `-p` compiles only the scenario's bins.
+# The workload binaries live in the shared `harness` crate, a member of Vector's
+# workspace, so the build needs the workspace root and member manifests. `-p`
+# compiles only the harness bins.
 FROM rust:1.92-bookworm AS workload-build
 RUN apt-get update && apt-get install -y --no-install-recommends binutils \
     && rm -rf /var/lib/apt/lists/*
@@ -58,7 +59,7 @@ ARG SANCOV_RUSTFLAGS
 # that it is a workspace member).
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo build --release -p vector-to-vector-e2e-disk \
+    cargo build --release -p harness \
       --config 'build.target = "x86_64-unknown-linux-gnu"' \
       --config 'profile.release.debug = true' \
       --config "target.x86_64-unknown-linux-gnu.rustflags = ${SANCOV_RUSTFLAGS}" \
